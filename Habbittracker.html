@@ -1,0 +1,837 @@
+# Habbit-tracker-
+Buildup habbits
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100e1b">
+<title>LUMORA - Habit Tracker</title>
+
+<style>
+:root {
+ --bg:#100e1b;
+ --accent:#b59aff;
+ --accent2:#7957e8;
+ --glass:rgba(255,255,255,.075);
+ --line:rgba(255,255,255,.11);
+ --text:#f8f6ff;
+ --muted:#a39bb7;
+ --blur:22px;
+ --dark:.58;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,"Segoe UI",sans-serif;
+ min-height:100vh;overflow-x:hidden;
+ -webkit-tap-highlight-color:transparent;
+}
+body:before{
+ content:"";position:fixed;inset:-15px;z-index:-1;
+ background:
+ linear-gradient(rgba(10,8,18,var(--dark)),rgba(10,8,18,var(--dark))),
+ var(--wallpaper,radial-gradient(circle at 20% 5%,#48316c,#100e1b 55%));
+ background-size:cover;background-position:center;
+ filter:blur(var(--blur));
+}
+button,input,select{font:inherit}
+button{color:inherit;cursor:pointer}
+button:active{transform:scale(.96)}
+.top{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:23px 20px 12px;
+}
+.brand{font-size:23px;font-weight:900;letter-spacing:3px}
+.brand span{color:var(--accent)}
+.date-label{font-size:11px;color:var(--muted);margin-top:5px}
+.glass{
+ background:var(--glass);border:1px solid var(--line);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+ box-shadow:0 8px 25px #0002;
+}
+.round{
+ width:45px;height:45px;border-radius:17px;
+ display:grid;place-items:center;font-size:20px;
+ border:1px solid var(--line);background:var(--glass);
+}
+.menu-icon{display:flex;flex-direction:column;gap:5px}
+.menu-icon i{width:17px;height:2px;background:var(--text);border-radius:5px;transition:.3s}
+.round:active .menu-icon i:first-child{transform:translateX(4px)}
+.round:active .menu-icon i:last-child{transform:translateX(-4px)}
+main{padding:12px 18px 130px;max-width:650px;margin:auto}
+.screen{display:none;animation:appear .25s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:29px;letter-spacing:-1px;margin:16px 0 5px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:15px}
+.sub{font-size:12px;color:var(--muted);margin-bottom:22px}
+.card{
+ padding:18px;border-radius:23px;margin-bottom:15px;
+}
+.hero{
+ background:linear-gradient(135deg,#57418d,#241c3c);
+ border:1px solid #ffffff20;position:relative;overflow:hidden;
+}
+.hero:after{
+ content:"✧";position:absolute;right:20px;top:5px;
+ font-size:100px;color:#ffffff10;
+}
+.hero small{color:#e1d8ff}
+.hero h2{font-size:30px;margin:10px 0 4px}
+.hero p{font-size:12px;color:#e0d8f4}
+.progress-track{
+ height:8px;background:#ffffff25;border-radius:20px;overflow:hidden;
+ margin-top:17px;
+}
+.progress-fill{
+ height:100%;width:0%;background:var(--accent);
+ border-radius:20px;transition:width .3s;
+}
+.hero-bottom{display:flex;justify-content:space-between;font-size:11px;margin-top:9px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 13px}
+.section-head h2{margin:0}
+.text-btn{border:0;background:none;color:var(--accent);font-size:12px;font-weight:700}
+.habit{
+ display:flex;align-items:center;gap:12px;
+ padding:14px;border-radius:19px;margin-bottom:10px;
+}
+.habit-icon{
+ width:45px;height:45px;border-radius:15px;
+ display:grid;place-items:center;font-size:22px;
+ background:linear-gradient(135deg,#ffffff20,#ffffff05);
+ flex-shrink:0;
+}
+.habit-info{flex:1;min-width:0}
+.habit-info strong{font-size:13px;display:block}
+.habit-info small{color:var(--muted);font-size:11px;display:block;margin-top:5px}
+.check{
+ width:35px;height:35px;border-radius:12px;
+ border:1px solid #ffffff30;background:#ffffff08;
+ font-size:17px;flex-shrink:0;
+}
+.check.done{background:var(--accent2);border-color:var(--accent2)}
+.add-btn{
+ width:100%;padding:15px;border:1px solid #ffffff20;
+ border-radius:17px;background:linear-gradient(120deg,var(--accent2),#5035a0);
+ font-weight:700;margin:12px 0;
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:15px 10px;border-radius:18px;text-align:center}
+.stat b{display:block;font-size:23px;margin-bottom:5px}
+.stat small{font-size:10px;color:var(--muted)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{
+ border:1px solid #ffffff12;border-radius:11px;
+ min-height:44px;display:grid;place-items:center;
+ font-size:11px;background:#ffffff05;
+}
+.day.done{background:var(--accent2);border-color:var(--accent2)}
+.day.today{outline:2px solid var(--accent)}
+.week-label{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10px;color:var(--muted);margin-bottom:8px}
+.chart{width:100%;height:155px}
+.form-group{margin:16px 0}
+.form-group label{font-size:12px;color:var(--muted);display:block;margin-bottom:8px}
+.field{
+ width:100%;padding:14px;border:1px solid var(--line);
+ border-radius:13px;background:#ffffff0a;color:white;outline:none;
+}
+select option{background:#171425}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:8px}
+.emoji{
+ border:1px solid var(--line);background:var(--glass);
+ border-radius:12px;padding:10px;font-size:20px;
+}
+.emoji.selected{border:2px solid var(--accent);background:#a78bfa25}
+.tabs{
+ position:fixed;bottom:13px;left:12px;right:12px;
+ z-index:8;max-width:600px;margin:auto;
+ display:flex;justify-content:space-around;gap:4px;
+ padding:9px 5px;border-radius:25px;
+ background:rgba(27,23,43,.82);
+ border:1px solid #ffffff20;
+ backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+ box-shadow:0 10px 40px #0007;
+}
+.tab{
+ flex:1;border:0;background:transparent;
+ color:var(--muted);padding:8px 2px;border-radius:17px;
+ display:grid;justify-items:center;gap:5px;font-size:10px;
+}
+.tab span{font-size:20px}
+.tab.active{background:#a78bfa20;color:var(--accent)}
+.overlay{
+ position:fixed;inset:0;z-index:20;background:#0009;
+ display:none;align-items:flex-end;
+}
+.overlay.show{display:flex}
+.sheet{
+ width:100%;max-height:85vh;overflow:auto;
+ background:#191629;border:1px solid #ffffff20;
+ border-radius:28px 28px 0 0;padding:23px 20px 40px;
+ animation:rise .25s ease;
+}
+@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.sheet-head h2{margin:0}
+.close{border:0;border-radius:12px;background:var(--glass);padding:10px}
+.menu-item{
+ width:100%;display:flex;align-items:center;gap:13px;
+ padding:16px;border:1px solid #ffffff0b;
+ background:var(--glass);border-radius:15px;margin:8px 0;text-align:left;
+}
+.menu-item span{font-size:21px}
+.menu-item small{margin-left:auto;color:var(--muted)}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.theme{
+ border:1px solid var(--line);background:var(--glass);
+ padding:14px 5px;border-radius:15px;font-size:11px;
+}
+.swatch{width:30px;height:30px;border-radius:50%;margin:0 auto 9px}
+.theme.selected{border:2px solid var(--accent)}
+.pro{
+ background:linear-gradient(135deg,#34234f,#171528);
+ border:1px solid #d6b66d65;
+}
+.pro-label{
+ display:inline-block;padding:6px 11px;border-radius:20px;
+ color:#f2d18c;background:#d4a94a20;
+ font-size:10px;letter-spacing:2px;font-weight:bold;
+}
+.pro h2{font-size:27px;margin-top:15px}
+.pro p{color:#c0b6ce;font-size:12px;line-height:1.7}
+.feature{font-size:12px;padding:9px 0;border-bottom:1px solid #ffffff12}
+.primary{
+ background:linear-gradient(120deg,var(--accent2),#5740a7);
+ border:0;border-radius:13px;padding:14px 18px;font-weight:bold;
+}
+.secondary{background:var(--glass);border:1px solid var(--line);border-radius:13px;padding:13px}
+.danger{color:#ff8b9c}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:12px}
+.lock-screen{
+ position:fixed;inset:0;z-index:50;background:#100e1b;
+ display:none;align-items:center;justify-content:center;text-align:center;padding:25px;
+}
+.lock-screen.show{display:flex}
+.lock-screen input{font-size:25px;letter-spacing:9px;text-align:center}
+.toast{
+ position:fixed;top:20px;left:50%;transform:translateX(-50%);
+ background:#29233b;border:1px solid var(--line);
+ padding:12px 18px;border-radius:15px;z-index:80;
+ font-size:12px;display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header class="top">
+ <div>
+  <div class="brand">LUM<span>ORA</span></div>
+  <div class="date-label" id="headerDate"></div>
+ </div>
+ <button class="round glass" onclick="openMenu()">
+  <div class="menu-icon"><i></i><i></i><i></i></div>
+ </button>
+</header>
+
+<main>
+
+<!-- TODAY -->
+<section class="screen active" id="today">
+ <h1>Good day. ✨</h1>
+ <div class="sub">A little progress every day.</div>
+
+ <div class="card hero">
+  <small>YOUR DAILY JOURNEY</small>
+  <h2 id="heroPercent">0%</h2>
+  <p id="heroMessage">Every small action counts.</p>
+  <div class="progress-track"><div class="progress-fill" id="heroBar"></div></div>
+  <div class="hero-bottom"><span>Daily completion</span><span id="heroCount">0 / 0</span></div>
+ </div>
+
+ <div class="stats">
+  <div class="stat glass"><b id="todayDone">0</b><small>Completed</small></div>
+  <div class="stat glass"><b id="todayLeft">0</b><small>Remaining</small></div>
+  <div class="stat glass"><b id="bestStreak">0</b><small>Best streak</small></div>
+ </div>
+
+ <div class="section-head">
+  <h2>Today's Habits</h2>
+  <button class="text-btn" onclick="openHabit()">＋ ADD NEW</button>
+ </div>
+ <div id="habitList"></div>
+ <button class="add-btn" onclick="openHabit()">＋ Create a new habit</button>
+</section>
+
+<!-- PROGRESS -->
+<section class="screen" id="progress">
+ <h1>Your Progress</h1>
+ <div class="sub">See how far you've come.</div>
+
+ <div class="stats">
+  <div class="stat glass"><b id="totalCompleted">0</b><small>Total done</small></div>
+  <div class="stat glass"><b id="longestStreak">0</b><small>Best streak</small></div>
+  <div class="stat glass"><b id="successRate">0%</b><small>Success rate</small></div>
+ </div>
+
+ <div class="section-head"><h2>Weekly Activity</h2></div>
+ <div class="card glass">
+  <canvas id="chart" class="chart"></canvas>
+ </div>
+
+ <div class="section-head"><h2>Calendar History</h2>
+  <div>
+   <button class="text-btn" onclick="changeMonth(-1)">‹</button>
+   <button class="text-btn" onclick="changeMonth(1)">›</button>
+  </div>
+ </div>
+ <div class="card glass">
+  <h3 id="monthTitle"></h3>
+  <div class="week-label">
+   <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+  </div>
+  <div class="calendar" id="calendar"></div>
+  <p id="historyDetail" class="sub" style="margin-top:15px;margin-bottom:0">Select a date to view history.</p>
+ </div>
+</section>
+
+<!-- HABITS -->
+<section class="screen" id="habits">
+ <h1>My Habits</h1>
+ <div class="sub">Build routines that build your future.</div>
+ <div id="allHabits"></div>
+ <button class="add-btn" onclick="openHabit()">＋ Add Habit</button>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="settings">
+ <h1>Personal Studio</h1>
+ <div class="sub">Your space. Your rules.</div>
+
+ <div class="card glass">
+  <h2>Appearance</h2>
+  <p class="sub">Choose your atmosphere.</p>
+  <button class="primary" onclick="openSheet('theme')">Customize Appearance</button>
+ </div>
+
+ <div class="card glass">
+  <h2>Wallpaper</h2>
+  <button class="secondary" onclick="document.getElementById('wallpaperFile').click()">＋ Choose background image</button>
+  <input type="file" id="wallpaperFile" accept="image/*" hidden>
+  <div class="form-group"><label>Background blur</label><input type="range" min="0" max="30" value="22" id="blurRange"></div>
+  <div class="form-group"><label>Background darkness</label><input type="range" min="0" max="90" value="58" id="darkRange"></div>
+  <button class="secondary" onclick="resetWallpaper()">Reset wallpaper</button>
+ </div>
+
+ <div class="card glass">
+  <h2>Notifications</h2>
+  <p class="sub">Allow reminders while the app is available.</p>
+  <button class="primary" onclick="enableNotifications()">Enable Notifications</button>
+ </div>
+
+ <div class="card glass">
+  <h2>Privacy & Security</h2>
+  <button class="secondary" onclick="openSheet('pin')">🔒 Set / Change PIN</button>
+  <p class="sub" style="margin-top:13px">Browser prototype PIN lock. Native biometric support is not included.</p>
+ </div>
+
+ <div class="card glass">
+  <h2>Data Management</h2>
+  <button class="secondary" onclick="exportData()">Export backup</button>
+  <button class="secondary" style="margin-left:5px" onclick="importData()">Import backup</button>
+  <input type="file" id="backupFile" accept=".json" hidden>
+ </div>
+
+ <div class="card glass">
+  <h2>About LUMORA</h2>
+  <p class="sub">Version 1.0 · Personal Edition</p>
+ </div>
+</section>
+
+</main>
+
+<nav class="tabs">
+ <button class="tab active" onclick="showScreen('today',this)"><span>◉</span>Today</button>
+ <button class="tab" onclick="showScreen('habits',this)"><span>✧</span>Habits</button>
+ <button class="tab" onclick="showScreen('progress',this)"><span>▥</span>Progress</button>
+ <button class="tab" onclick="showScreen('settings',this)"><span>⚙</span>Settings</button>
+</nav>
+
+<!-- HABIT EDITOR -->
+<div class="overlay" id="habitOverlay">
+ <div class="sheet">
+  <div class="sheet-head">
+   <h2 id="habitTitle">Create Habit</h2>
+   <button class="close" onclick="closeHabit()">✕</button>
+  </div>
+  <div class="form-group">
+   <label>Habit name</label>
+   <input class="field" id="habitName" placeholder="e.g. Drink water">
+  </div>
+  <div class="form-group">
+   <label>Choose an icon</label>
+   <div class="emoji-grid" id="emojiGrid"></div>
+  </div>
+  <div class="form-group">
+   <label>Category</label>
+   <select class="field" id="habitCategory">
+    <option>Health</option><option>Fitness</option><option>Learning</option>
+    <option>Mindfulness</option><option>Personal</option><option>Other</option>
+   </select>
+  </div>
+  <div class="form-group">
+   <label>Reminder time</label>
+   <input class="field" type="time" id="habitTime">
+  </div>
+  <button class="primary" style="width:100%" onclick="saveHabit()">Save Habit</button>
+  <button class="secondary danger" id="deleteHabitBtn" style="width:100%;margin-top:10px;display:none" onclick="deleteHabit()">Delete Habit</button>
+ </div>
+</div>
+
+<!-- GENERAL SHEET -->
+<div class="overlay" id="sheetOverlay" onclick="if(event.target===this)closeSheet()">
+ <div class="sheet">
+  <div class="sheet-head">
+   <h2 id="sheetTitle">Menu</h2>
+   <button class="close" onclick="closeSheet()">✕</button>
+  </div>
+  <div id="sheetContent"></div>
+ </div>
+</div>
+
+<div class="lock-screen" id="lockScreen">
+ <div>
+  <div style="font-size:40px">🔒</div>
+  <h1>LUMORA</h1>
+  <p class="sub">Enter your PIN to continue</p>
+  <input class="field" type="password" inputmode="numeric" maxlength="6" id="unlockPin">
+  <button class="primary" style="display:block;width:100%;margin-top:15px" onclick="unlock()">Unlock</button>
+  <p id="lockError" class="danger"></p>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+const emojis=['💧','📚','🏃','🧘','💪','🌱','🎯','🥗','🚶','💤','✍️','🎨','❤️','☀️','🧠'];
+
+let data=JSON.parse(localStorage.getItem('lumoraData')||'{"habits":[],"history":{},"pro":false}');
+let editId=null,selectedEmoji='💧';
+let month=new Date().getMonth(),year=new Date().getFullYear();
+let reminderTimers=[];
+
+function save(){
+ localStorage.setItem('lumoraData',JSON.stringify(data));
+ render();
+}
+
+function showScreen(id,btn){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ btn.classList.add('active');
+ if(id==='progress')drawChart();
+}
+
+function completed(habit,date=todayKey()){
+ return !!(data.history[date]||{})[habit];
+}
+
+function complete(id){
+ const date=todayKey();
+ data.history[date]??={};
+ if(data.history[date][id])delete data.history[date][id];
+ else data.history[date][id]=true;
+ save();
+}
+
+function streak(id){
+ let count=0;
+ let d=new Date();
+ if(!completed(id,dateString(d)))d.setDate(d.getDate()-1);
+ while(completed(id,dateString(d))&&count<5000){
+  count++;d.setDate(d.getDate()-1);
+ }
+ return count;
+}
+
+function dateString(d){
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+
+function bestHabitStreak(id){
+ let best=0,current=0;
+ const dates=Object.keys(data.history).sort();
+ let previous=null;
+ dates.forEach(date=>{
+  const d=new Date(date+'T12:00:00');
+  if(data.history[date]?.[id]){
+   if(previous){
+    const diff=(d-new Date(previous+'T12:00:00'))/86400000;
+    current=diff===1?current+1:1;
+   }else current=1;
+   best=Math.max(best,current);
+   previous=date;
+  }
+ });
+ return best;
+}
+
+function render(){
+ const date=todayKey();
+ const done=data.habits.filter(h=>completed(h.id)).length;
+ const total=data.habits.length;
+ const pct=total?Math.round(done/total*100):0;
+ $('heroPercent').textContent=pct+'%';
+ $('heroBar').style.width=pct+'%';
+ $('heroCount').textContent=done+' / '+total;
+ $('heroMessage').textContent=pct===100&&total?'Wonderful! You completed everything.':"Small steps create beautiful changes.";
+ $('todayDone').textContent=done;
+ $('todayLeft').textContent=total-done;
+ const best=Math.max(0,...data.habits.map(h=>bestHabitStreak(h.id)));
+ $('bestStreak').textContent=best;
+ $('totalCompleted').textContent=Object.values(data.history).reduce((n,day)=>n+Object.values(day).filter(Boolean).length,0);
+ $('longestStreak').textContent=best;
+ const totalChecks=Object.values(data.history).reduce((n,day)=>n+Object.keys(day).length,0);
+ $('successRate').textContent=totalChecks?Math.round($('totalCompleted').textContent/totalChecks*100)+'%':'0%';
+
+ const list=$('habitList');
+ const all=$('allHabits');
+ list.innerHTML='';all.innerHTML='';
+
+ if(!total)list.innerHTML='<div class="empty">✧<br>Your journey starts with one habit.<br>Add your first habit above.</div>';
+
+ data.habits.forEach(h=>{
+  const isDone=completed(h.id);
+  const row=document.createElement('div');
+  row.className='habit glass';
+  const icon=document.createElement('div');
+  icon.className='habit-icon';icon.textContent=h.icon;
+  const info=document.createElement('div');
+  info.className='habit-info';
+  const name=document.createElement('strong');name.textContent=h.name;
+  const small=document.createElement('small');
+  small.textContent=h.category+' · 🔥 '+streak(h.id)+' day streak';
+  info.append(name,small);
+  const check=document.createElement('button');
+  check.className='check'+(isDone?' done':'');
+  check.textContent=isDone?'✓':'';
+  check.onclick=()=>complete(h.id);
+  row.append(icon,info,check);
+  list.append(row);
+
+  const full=document.createElement('div');
+  full.className='habit glass';
+  full.append(icon.cloneNode(true),info.cloneNode(true));
+  const edit=document.createElement('button');
+  edit.className='check';edit.textContent='✎';
+  edit.onclick=()=>openHabit(h.id);
+  full.append(edit);all.append(full);
+ });
+ if(!data.habits.length)all.innerHTML='<div class="empty">No habits yet.</div>';
+
+ $('headerDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ drawCalendar();
+}
+
+function openHabit(id=null){
+ editId=id;
+ const h=data.habits.find(x=>x.id===id);
+ $('habitTitle').textContent=h?'Edit Habit':'Create Habit';
+ $('habitName').value=h?.name||'';
+ $('habitCategory').value=h?.category||'Health';
+ $('habitTime').value=h?.time||'';
+ selectedEmoji=h?.icon||'💧';
+ $('deleteHabitBtn').style.display=h?'block':'none';
+ $('emojiGrid').innerHTML='';
+ emojis.forEach(e=>{
+  const b=document.createElement('button');
+  b.className='emoji'+(e===selectedEmoji?' selected':'');
+  b.textContent=e;
+  b.onclick=()=>{
+   selectedEmoji=e;
+   document.querySelectorAll('.emoji').forEach(x=>x.classList.remove('selected'));
+   b.classList.add('selected');
+  };
+  $('emojiGrid').append(b);
+ });
+ $('habitOverlay').classList.add('show');
+}
+function closeHabit(){$('habitOverlay').classList.remove('show')}
+
+function saveHabit(){
+ const name=$('habitName').value.trim();
+ if(!name)return toast('Please enter a habit name.');
+ if(!editId&&data.habits.length>=5&&!data.pro)return toast('Free edition limit: 5 habits. Explore Pro Edition.');
+ if(editId){
+  const h=data.habits.find(x=>x.id===editId);
+  Object.assign(h,{name,icon:selectedEmoji,category:$('habitCategory').value,time:$('habitTime').value});
+ }else{
+  data.habits.push({id:'h'+Date.now(),name,icon:selectedEmoji,category:$('habitCategory').value,time:$('habitTime').value});
+ }
+ closeHabit();save();toast('Habit saved successfully!');
+ scheduleReminders();
+}
+
+function deleteHabit(){
+ if(!confirm('Delete this habit and its history?'))return;
+ data.habits=data.habits.filter(h=>h.id!==editId);
+ Object.values(data.history).forEach(day=>delete day[editId]);
+ closeHabit();save();toast('Habit deleted.');
+}
+
+function drawCalendar(){
+ const box=$('calendar');
+ box.innerHTML='';
+ const first=new Date(year,month,1).getDay();
+ const days=new Date(year,month+1,0).getDate();
+ $('monthTitle').textContent=new Date(year,month,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ for(let i=0;i<first;i++)box.append(document.createElement('div'));
+ for(let d=1;d<=days;d++){
+  const key=dateString(new Date(year,month,d));
+  const day=document.createElement('button');
+  day.className='day';
+  const checks=Object.values(data.history[key]||{}).filter(Boolean).length;
+  if(checks)day.classList.add('done');
+  if(key===todayKey())day.classList.add('today');
+  day.textContent=d;
+  day.onclick=()=>{
+   $('historyDetail').textContent=key+': '+checks+' completed habit(s).';
+  };
+  box.append(day);
+ }
+}
+function changeMonth(n){
+ month+=n;
+ if(month<0){month=11;year--}
+ if(month>11){month=0;year++}
+ drawCalendar();
+}
+
+function drawChart(){
+ const canvas=$('chart');
+ const ctx=canvas.getContext('2d');
+ const width=canvas.clientWidth||300;
+ canvas.width=width*devicePixelRatio;
+ canvas.height=155*devicePixelRatio;
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+ const w=width,h=155;
+ ctx.clearRect(0,0,w,h);
+ const days=[];
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setDate(d.getDate()-i);
+  days.push(dateString(d));
+ }
+ const vals=days.map(k=>Object.values(data.history[k]||{}).filter(Boolean).length);
+ const max=Math.max(3,...vals);
+ const gap=w/7;
+ ctx.font='10px sans-serif';
+ vals.forEach((v,i)=>{
+  const bh=(v/max)*100;
+  ctx.fillStyle='rgba(255,255,255,.10)';
+  ctx.beginPath();ctx.roundRect(i*gap+gap*.23,15,gap*.52,110,7);ctx.fill();
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent2');
+  ctx.beginPath();ctx.roundRect(i*gap+gap*.23,125-bh,gap*.52,bh,7);ctx.fill();
+  ctx.fillStyle='#aaa';
+  ctx.textAlign='center';
+  ctx.fillText(['S','M','T','W','T','F','S'][new Date(days[i]+'T12:00:00').getDay()],i*gap+gap/2,145);
+ });
+}
+
+function openMenu(){
+ openSheet('menu');
+}
+function closeSheet(){$('sheetOverlay').classList.remove('show')}
+function openSheet(type){
+ const c=$('sheetContent');
+ $('sheetOverlay').classList.add('show');
+ c.innerHTML='';
+ const title=$('sheetTitle');
+
+ if(type==='menu'){
+  title.textContent='Control Center';
+  c.innerHTML=`
+   <button class="menu-item" onclick="closeSheet();showScreen('today',document.querySelectorAll('.tab')[0])"><span>◉</span> Today Dashboard <small>Home</small></button>
+   <button class="menu-item" onclick="openSheet('theme')"><span>✧</span> Color Themes</button>
+   <button class="menu-item" onclick="openSheet('wall')"><span>▧</span> Wallpaper Studio</button>
+   <button class="menu-item" onclick="openSheet('notifications')"><span>♧</span> Reminders</button>
+   <button class="menu-item" onclick="openSheet('pin')"><span>🔒</span> App Lock</button>
+   <button class="menu-item" onclick="openSheet('pro')"><span>✦</span> Pro Edition <small>Unlock</small></button>
+   <button class="menu-item" onclick="openSheet('about')"><span>ⓘ</span> About LUMORA</button>`;
+ }
+ if(type==='theme'){
+  title.textContent='Color Atmosphere';
+  const themes=[
+   ['Violet','#b59aff','#7957e8'],
+   ['Emerald','#62e6b0','#169b77'],
+   ['Ocean','#6fc9ff','#277ed6']
+  ];
+  c.innerHTML='<div class="theme-grid">'+themes.map((t,i)=>`
+   <button class="theme" onclick="setTheme('${t[1]}','${t[2]}',this)">
+   <div class="swatch" style="background:${t[1]}"></div>${t[0]}</button>`).join('')+'</div>';
+ }
+ if(type==='wall'){
+  title.textContent='Wallpaper Studio';
+  c.innerHTML=`
+   <button class="primary" onclick="closeSheet();showScreen('settings',document.querySelectorAll('.tab')[3])">Choose wallpaper in Settings</button>
+   <p class="sub" style="margin-top:15px">Customize blur and darkness in the appearance settings.</p>`;
+ }
+ if(type==='notifications'){
+  title.textContent='Reminder Center';
+  c.innerHTML='<p class="sub">Habit reminders are scheduled while this page remains open. Allow browser notifications first.</p><button class="primary" onclick="enableNotifications()">Enable Notifications</button>';
+ }
+ if(type==='pin'){
+  title.textContent='App Security';
+  c.innerHTML=`
+   <p class="sub">Set a local PIN to lock this prototype.</p>
+   <input class="field" id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="Enter 4–6 digit PIN">
+   <button class="primary" style="width:100%;margin-top:12px" onclick="setPin()">Save PIN</button>
+   <button class="secondary" style="width:100%;margin-top:10px" onclick="removePin()">Remove PIN</button>`;
+ }
+ if(type==='pro'){
+  title.textContent='LUMORA Pro';
+  c.innerHTML=`
+   <div class="card pro">
+    <span class="pro-label">✦ PRO EDITION</span>
+    <h2>Make every day count.</h2>
+    <p>Unlock your full personal productivity experience.</p>
+    <div class="feature">✧ Unlimited habits</div>
+    <div class="feature">✧ Detailed analytics and insights</div>
+    <div class="feature">✧ Advanced progress history</div>
+    <div class="feature">✧ Premium customization</div>
+    <div class="feature">✧ Exclusive Pro experience</div>
+    <h2 style="color:#f2d18c">TEST UNLOCK</h2>
+    <p>Purchases are simulated in this prototype. No real payment is taken.</p>
+    <button class="primary" style="width:100%" onclick="unlockPro()">Unlock Pro Edition</button>
+    <p style="text-align:center">Current status: ${data.pro?'PRO ACTIVE':'FREE EDITION'}</p>
+   </div>`;
+ }
+ if(type==='about'){
+  title.textContent='About LUMORA';
+  c.innerHTML='<div class="card glass"><h2>LUMORA v1.0</h2><p class="sub">A personal habit-building experience.</p><p class="sub">Designed for consistency, calm and progress.</p></div>';
+ }
+}
+
+function setTheme(a,b,btn){
+ document.documentElement.style.setProperty('--accent',a);
+ document.documentElement.style.setProperty('--accent2',b);
+ document.querySelectorAll('.theme').forEach(t=>t.classList.remove('selected'));
+ btn.classList.add('selected');
+ localStorage.setItem('lumoraTheme',JSON.stringify([a,b]));
+ toast('Theme applied!');
+}
+
+function unlockPro(){
+ data.pro=true;save();closeSheet();toast('Pro Edition activated for testing!');
+}
+
+function toast(msg){
+ const t=$('toast');t.textContent=msg;t.style.display='block';
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display='none',2400);
+}
+
+function enableNotifications(){
+ if(!('Notification' in window))return toast('Notifications are not supported here.');
+ Notification.requestPermission().then(p=>{
+  toast(p==='granted'?'Notifications enabled!':'Permission not granted.');
+  scheduleReminders();
+ });
+}
+
+function scheduleReminders(){
+ reminderTimers.forEach(clearTimeout);reminderTimers=[];
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ data.habits.forEach(h=>{
+  if(!h.time)return;
+  const [hours,mins]=h.time.split(':').map(Number);
+  const now=new Date();
+  const when=new Date();when.setHours(hours,mins,0,0);
+  if(when<=now)return;
+  reminderTimers.push(setTimeout(()=>{
+   new Notification('LUMORA Reminder',{body:'Time for your habit: '+h.name});
+  },when-now));
+ });
+}
+
+function setPin(){
+ const pin=$('newPin').value;
+ if(!/^\d{4,6}$/.test(pin))return toast('Use a 4–6 digit PIN.');
+ localStorage.setItem('lumoraPin',pin);
+ closeSheet();toast('PIN saved!');
+}
+function removePin(){
+ localStorage.removeItem('lumoraPin');
+ closeSheet();toast('PIN removed.');
+}
+function unlock(){
+ if($('unlockPin').value===localStorage.getItem('lumoraPin')){
+  $('lockScreen').classList.remove('show');
+  $('unlockPin').value='';
+  $('lockError').textContent='';
+ }else $('lockError').textContent='Incorrect PIN.';
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&localStorage.getItem('lumoraPin')){
+  $('lockScreen').classList.add('show');
+ }
+});
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='lumora-backup.json';a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(){
+ $('backupFile').click();
+}
+$('backupFile').addEventListener('change',async e=>{
+ try{
+  const imported=JSON.parse(await e.target.files[0].text());
+  if(!Array.isArray(imported.habits)||typeof imported.history!=='object')throw Error();
+  data=imported;save();toast('Backup restored.');
+ }catch(err){toast('Invalid backup file.')}
+ e.target.value='';
+});
+
+$('wallpaperFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  document.documentElement.style.setProperty('--wallpaper',`url("${reader.result}")`);
+  try{localStorage.setItem('lumoraWallpaper',reader.result)}
+  catch(err){toast('Image too large to save permanently.')}
+ };
+ reader.readAsDataURL(f);
+});
+$('blurRange').oninput=e=>document.documentElement.style.setProperty('--blur',e.target.value+'px');
+$('darkRange').oninput=e=>document.documentElement.style.setProperty('--dark',e.target.value/100);
+function resetWallpaper(){
+ localStorage.removeItem('lumoraWallpaper');
+ document.documentElement.style.removeProperty('--wallpaper');
+ $('blurRange').value=22;$('darkRange').value=58;
+ document.documentElement.style.setProperty('--blur','22px');
+ document.documentElement.style.setProperty('--dark','.58');
+}
+
+const savedTheme=JSON.parse(localStorage.getItem('lumoraTheme')||'null');
+if(savedTheme){
+ document.documentElement.style.setProperty('--accent',savedTheme[0]);
+ document.documentElement.style.setProperty('--accent2',savedTheme[1]);
+}
+const savedWallpaper=localStorage.getItem('lumoraWallpaper');
+if(savedWallpaper)document.documentElement.style.setProperty('--wallpaper',`url("${savedWallpaper}")`);
+
+render();
+scheduleReminders();
+if(localStorage.getItem('lumoraPin'))$('lockScreen').classList.add('show');
+</script>
+</body>
+</html>
